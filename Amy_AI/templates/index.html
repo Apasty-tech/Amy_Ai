@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amy Web AI</title>
+    <style>
+        body { background-color: #0f172a; color: #f8fafc; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .chat-container { width: 450px; height: 80vh; background: #1e293b; border-radius: 20px; display: flex; flex-direction: column; box-shadow: 0 20px 50px rgba(0,0,0,0.5); border: 1px solid #334155; overflow: hidden; }
+        .header { background: #1e293b; padding: 20px; text-align: center; border-bottom: 2px solid #00ffcc; }
+        .chat-box { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; background: #0f172a; }
+        .message { padding: 12px 18px; border-radius: 15px; max-width: 80%; font-size: 14px; line-height: 1.6; position: relative; }
+        .amy { background: #334155; color: #00ffcc; align-self: flex-start; border-bottom-left-radius: 2px; }
+        .user { background: #00ffcc; color: #0f172a; align-self: flex-end; border-bottom-right-radius: 2px; font-weight: bold; }
+        .input-area { padding: 20px; display: flex; gap: 10px; background: #1e293b; }
+        input { flex: 1; padding: 12px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: white; outline: none; }
+        button { background: #00ffcc; border: none; padding: 12px 25px; border-radius: 10px; cursor: pointer; font-weight: bold; color: #0f172a; transition: 0.2s; }
+        button:hover { background: #00e6b8; transform: scale(1.05); }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="header"><h2 style="margin:0; letter-spacing: 2px;">AMY AI</h2></div>
+        <div class="chat-box" id="chat-box">
+            <div class="message amy">Hello Boss Apasty. I am ready for your commands on the web server.</div>
+        </div>
+        <form class="input-area" id="chat-form">
+            <input type="text" id="user-input" placeholder="Message Amy..." required autocomplete="off">
+            <button type="submit">SEND</button>
+        </form>
+    </div>
+
+    <script>
+        const form = document.getElementById('chat-form');
+        const box = document.getElementById('chat-box');
+
+        form.onsubmit = async (e) => {
+            e.preventDefault();
+            const input = document.getElementById('user-input');
+            const msg = input.value;
+            
+            // 1. Show User Message
+            box.innerHTML += `<div class="message user">${msg}</div>`;
+            input.value = '';
+            
+            // 2. Add temporary "Thinking" bubble
+            const tempId = "amy-" + Date.now();
+            box.innerHTML += `<div class="message amy" id="${tempId}">...amy is thinking</div>`;
+            box.scrollTop = box.scrollHeight;
+
+            try {
+                // 3. Request to Flask
+                const response = await fetch('/ask', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ message: msg })
+                });
+                
+                const data = await response.json();
+
+                // 4. Update the bubble with real answer
+                document.getElementById(tempId).innerText = data.reply;
+            } catch (err) {
+                document.getElementById(tempId).innerText = "Error: Check your Flask server, Boss!";
+            }
+            box.scrollTop = box.scrollHeight;
+        };
+    </script>
+</body>
+</html>
